@@ -1,6 +1,6 @@
 # LinkedIn 24h Remote Job Links
 
-Finds senior, US, fully-remote AI / software jobs posted on LinkedIn in the last 24 hours, resolves each one to
+Finds 5+ years experience, US, fully-remote AI / software jobs posted on LinkedIn in the last 24 hours, resolves each one to
 the company's **own** application page (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, company career
 sites, ...), cross-verifies every filter on that page, and sends the verified links to a website sheet.
 
@@ -19,7 +19,7 @@ Workflow: [`.github/workflows/daily-scrape.yml`](.github/workflows/daily-scrape.
     instead of being dropped.
   Keywords still incomplete after that are listed as a warning and in `data/last_run.json`.
 - **Pipeline:** [`daily_pipeline.py`](daily_pipeline.py)
-  1. `scrape_all.py` – LinkedIn public guest search (no login), 24h, remote, US, senior.
+  1. `scrape_all.py` – LinkedIn public guest search (no login), 24h, remote, US, Mid-Senior level.
   2. `linkedin_ai_job_filter.py` – strict filter (blacklist, Director/VP, seniority, AI/software domain, age...).
   3. `resolve_ats_links.py` – finds the company's own posting and re-checks remote/US/seniority/domain on it.
   4. Verified `external_apply_url`s (deduped, order kept) are POSTed to the website.
@@ -71,7 +71,7 @@ Windows shortcuts: `run_scraper.bat`, `run_filter.bat`, `open_search.bat`.
 
 ## Filters
 
-US only; explicitly fully remote (hybrid/on-site rejected); Senior / Lead / Staff / Principal; no Director/VP;
+US only; explicitly fully remote (hybrid/on-site rejected); 5+ years of experience (the years stated in the company posting decide, any title incl. junior; if none are stated, a Senior / Lead / Staff / Principal / Manager title counts); no Director/VP;
 AI or software domain; engineering roles only (no product/program managers, designers, recruiters, sales or specialist roles); Director/VP also checked in the company URL slug; posted in the last 24 hours; real non-LinkedIn HTTPS apply link; not an aggregator; company
 not blacklisted (ClickUp, Jobright.ai, Alignerr, Ladders, Rex.zone, Jobtogether/Jobgether, Dayforce, Micro1,
 Data Annotation, Turing, ChatGPT Jobs, Synthesia).

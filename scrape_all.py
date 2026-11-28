@@ -231,12 +231,11 @@ def scrape_jobs_for_keyword(keyword: str, geoid: str = "103644278", f_tpr: str =
             ]):
                 continue
 
-            # 5. Must be Senior level
+            # 5. Experience: the search already uses LinkedIn's Mid-Senior level filter (f_E=4). Titles
+            # without Senior/Lead/... are kept here; resolve_ats_links.py keeps them only when the
+            # company's own posting asks for 5+ years of experience.
             has_sr = bool(re.search(r"\b(senior|sr|lead|staff|principal|architect|head|manager)\b", title, re.IGNORECASE))
-            if not has_sr:
-                continue
-
-            seniority = "Senior"
+            seniority = "Senior" if has_sr else "Mid-Senior"
             role_domain = classify_role_domain(title)
 
             # 6. Must match AI or Software domain
@@ -287,6 +286,13 @@ DEFAULT_KEYWORDS = [
     "senior devops remote",
     "senior cloud engineer remote",
     "principal ai remote",
+    # Non-senior titles (kept only when the company's posting asks for 5+ years of experience)
+    "software engineer remote",
+    "ai engineer remote",
+    "machine learning engineer remote",
+    "backend engineer remote",
+    "full stack engineer remote",
+    "data engineer remote",
 ]
 
 def save_all_scraped(jobs, path="all_scraped_jobs.csv"):

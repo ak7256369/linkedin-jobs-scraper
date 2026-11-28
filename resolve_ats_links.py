@@ -94,7 +94,33 @@ WEAK_DESC = STRONG_DESC + [
 # Managers / heads of AI or engineering teams count as senior (5+ years) roles.
 SENIOR_RE = re.compile(r"\b(senior|sr|lead|staff|principal|manager|head)\b", re.I)
 DISALLOWED_TITLE_RE = DIRECTOR_VP_RE
-JUNIOR_RE = re.compile(r"\b(junior|jr\.?|intern|internship|entry[- ]level|new grad|associate|co-?op)\b", re.I)
+
+MIN_YEARS = 5
+_NUM_WORDS = {"three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+              "eleven": 11, "twelve": 12, "fifteen": 15}
+# "5+ years", "5 - 7 years", "five (5) years", "5 or more years", "7+ yrs"
+_YEARS_RE = re.compile(
+    r"\b(\d{1,2}|" + "|".join(_NUM_WORDS) + r")\s*(?:\(\d{1,2}\)\s*)?(?:\+|plus)?\s*"
+    r"(?:(?:-|–|to|or)\s*(?:\d{1,2}|more)\s*\+?\s*)?(?:years?|yrs?)\b(?=(?P<ctx>.{0,60}))",
+    re.I | re.S,
+)
+# What follows must make it an experience requirement, not "founded 20 years ago" / "a 2 year contract".
+_EXPERIENCE_CTX = re.compile(r"^\W*(?:\+\s*)?(?:of\s+|in\s+|with\s+|as\s+|building|developing|working|"
+                             r"professional|relevant|related|hands|industry|experience|software|engineering)", re.I)
+
+
+def years_required(desc: str) -> int | None:
+    """Highest minimum years of experience the description asks for, or None if it states none.
+    "5+ years of experience" -> 5, "3-5 years in Python ... 7+ years building systems" -> 7."""
+    best = None
+    for m in _YEARS_RE.finditer(desc or ""):
+        if not _EXPERIENCE_CTX.search(m.group("ctx")):
+            continue
+        n = m.group(1).lower()
+        n = _NUM_WORDS.get(n) or int(n)
+        if 1 <= n <= 15:
+            best = n if best is None else max(best, n)
+    return best
 
 COMPANY_ALIASES = {
     "cash app": ["block", "cashapp"],
@@ -1198,11 +1224,15 @@ def verify_external_job(row, match):
     if non_eng:
         reasons.append(non_eng)
 
-    if JUNIOR_RE.search(ext_title) or JUNIOR_RE.search(row["job_title"]):
-        reasons.append("title indicates junior / entry-level / associate role (< 5 years experience)")
-
-    if not SENIOR_RE.search(ext_title):
-        reasons.append("external title does not confirm Senior/Lead/Staff/Principal seniority (5+ years experience)")
+    # 5+ years of experience, whatever the title says (junior/associate titles included). When the
+    # posting states the years it asks for, that decides; otherwise a Senior/Lead/Staff/Principal/
+    # Manager/Head title is taken as 5+ years.
+    yrs = years_required(desc)
+    if yrs is not None:
+        if yrs < MIN_YEARS:
+            reasons.append(f"posting asks for {yrs} years of experience (< {MIN_YEARS})")
+    elif not SENIOR_RE.search(ext_title):
+        reasons.append("posting states no years of experience and the title is not Senior/Lead/Staff/Principal")
 
     if not is_software_or_ai_domain(ext_title) and not is_software_or_ai_domain(row.get("role_domain", "")):
         reasons.append("not an AI or Software domain")
