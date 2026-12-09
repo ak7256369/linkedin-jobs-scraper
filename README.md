@@ -22,7 +22,11 @@ Workflow: [`.github/workflows/daily-scrape.yml`](.github/workflows/daily-scrape.
   1. `scrape_all.py` – LinkedIn public guest search (no login), 24h, remote, US, Mid-Senior level.
   2. `linkedin_ai_job_filter.py` – strict filter (blacklist, Director/VP, seniority, AI/software domain, age...).
   3. `resolve_ats_links.py` – finds the company's own posting and re-checks remote/US/seniority/domain on it.
-  4. Verified `external_apply_url`s (deduped, order kept) are POSTed to the website.
+  4. Verified `external_apply_url`s (deduped, order kept) minus every job already posted on an earlier
+     day are POSTed to the website. The history is `data/posted_links.csv` (tab, url), committed by each
+     run; a link matches an old one by its cleaned URL or the job's ATS id (Greenhouse id, Workday
+     requisition, Ashby/Lever UUID), see [`link_history.py`](link_history.py). Delete a row there to
+     allow a job to be posted again.
 - **Outputs:** all CSVs plus `external_apply_urls.json` are uploaded as the run's artifact (30 days).
 - **Keepalive:** each run commits `data/last_run.json` (counts and status only), so GitHub never disables the
   schedule for inactivity.

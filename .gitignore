@@ -14,3 +14,6 @@ shards/
 .env
 *.env
 cookies*.txt
+
+# Posted-links history (public job URLs only), kept so the same job is never posted twice
+!data/posted_links.csv

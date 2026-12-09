@@ -19,7 +19,7 @@ on:
         default: false
 
 permissions:
-  contents: write   # commit data/last_run.json (keepalive so the schedule is never auto-disabled)
+  contents: write   # commit data/last_run.json (keepalive) and data/posted_links.csv (posted-links history)
   actions: read     # gate job lists today's earlier runs
 
 concurrency:
@@ -107,7 +107,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # The branch tip, not the commit the run started on: it carries data/posted_links.csv as
+      # left by the previous day's run (a run queued before that commit would see a stale copy).
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -142,20 +146,23 @@ jobs:
             shards/*.json
             external_apply_urls.json
             data/last_run.json
+            data/posted_links.csv
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Commit keepalive (data/last_run.json)
+      - name: Commit keepalive + posted-links history
         if: always()
         run: |
           [ -f data/last_run.json ] || { echo "no last_run.json"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/last_run.json
+          [ -f data/posted_links.csv ] && git add data/posted_links.csv
           if git diff --cached --quiet; then
             echo "No change to commit"
           else
             git commit -m "chore: daily run ${{ github.run_id }} [skip ci]"
-            git pull --rebase --autostash
-            git push
+            # The history must reach the repo, or tomorrow would post today's links again.
+            for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 10; done
+            echo "::error::could not push data/posted_links.csv"; exit 1
           fi

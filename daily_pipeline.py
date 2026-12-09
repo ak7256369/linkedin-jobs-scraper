@@ -7,7 +7,8 @@ Steps
    because the real company link is only known after step 3) -> jobs.csv / rejected_jobs.csv
 3. resolve_ats_links.py: find the company's own ATS posting and cross-verify every filter
    -> external_links_24h.csv (all resolved) and remote_external_links_24h.csv (PASS only)
-4. Collect PASS external_apply_url values (deduped, order preserved) and POST them to the
+4. Collect PASS external_apply_url values (deduped, order preserved), drop the ones already posted
+   on an earlier day (data/posted_links.csv, see link_history.py) and POST the rest to the
    ingest endpoint given by TRUESOFTS_INGEST_URL / TRUESOFTS_INGEST_TOKEN (skipped with a
    warning when either is unset). A non-2xx response exits non-zero.
 
@@ -30,6 +31,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import link_history
 import scrape_all
 from linkedin_ai_job_filter import INPUT_COLUMNS, process
 
@@ -160,32 +162,7 @@ def collect_urls() -> list[str]:
     return dedupe_keep_order([r.get("external_apply_url", "") for r in rows if r.get("filter_status", "PASS") == "PASS"])
 
 
-SPLIT_BLANK_ROWS = int(os.environ.get("SPLIT_BLANK_ROWS", "3"))
-
-
-def split_for_bidders(urls: list[str], blanks: int = SPLIT_BLANK_ROWS) -> list[str]:
-    """Two bidders share the links: put `blanks` empty rows between the first half and the second."""
-    if blanks <= 0 or len(urls) < 2:
-        return list(urls)
-    mid = (len(urls) + 1) // 2
-    return urls[:mid] + [""] * blanks + urls[mid:]
-
-
 def post_urls(payload: dict) -> dict | None:
-    """POST to the ingest endpoint. If it does not accept blank rows yet, retry once without them."""
-    try:
-        return _post(payload)
-    except _BlankRowsRejected:
-        msg = "ingest endpoint rejected blank rows - posted the links without the bidder split gap."
-        print(f"::warning::{msg}" if os.environ.get("GITHUB_ACTIONS") else f"WARNING: {msg}", flush=True)
-        return _post({**payload, "urls": [u for u in payload["urls"] if u]})
-
-
-class _BlankRowsRejected(Exception):
-    pass
-
-
-def _post(payload: dict) -> dict | None:
     url = os.environ.get("TRUESOFTS_INGEST_URL", "").strip()
     token = os.environ.get("TRUESOFTS_INGEST_TOKEN", "").strip()
     if not url or not token:
@@ -210,8 +187,6 @@ def _post(payload: dict) -> dict | None:
             body = resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", "replace")[:1000]
-        if exc.code == 400 and "" in payload.get("urls", []) and "not an http" in body:
-            raise _BlankRowsRejected(body)
         raise SystemExit(f"[post] ERROR: ingest endpoint returned HTTP {exc.code}: {body}")
     except urllib.error.URLError as exc:
         raise SystemExit(f"[post] ERROR: could not reach ingest endpoint: {exc.reason}")
@@ -290,15 +265,18 @@ def main(argv: list[str] | None = None) -> int:
         summary.update(filter_pass=passed, filter_reject=rejected)
         step_resolve(passed)
         summary["resolved"] = len(read_csv(RESOLVED_CSV))
-        urls = collect_urls()
-        summary["external_urls"] = len(urls)
+        found = collect_urls()
+        print(f"[collect] {len(found)} verified external apply URLs", flush=True)
+        # Drop jobs already posted on an earlier day (applying again only says "already applied").
+        urls, already = link_history.split_new(found, link_history.load_history())
+        summary.update(external_urls_found=len(found), already_posted=len(already), external_urls=len(urls))
         URLS_JSON.write_text(json.dumps(urls, indent=2) + "\n", encoding="utf-8")
-        print(f"[collect] {len(urls)} verified external apply URLs", flush=True)
+        print(f"[history] {len(already)} already posted before, {len(urls)} new", flush=True)
 
         payload = {
             "tab_name": tab_name,
             "header": "external_apply_url",
-            "urls": split_for_bidders(urls),  # "" = blank row (gap between the two bidders' halves)
+            "urls": urls,
             "dry_run": args.dry_run,
             "source_run": summary["source_run"],
         }
@@ -307,6 +285,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             result = post_urls(payload)
             summary["post"] = result if result is not None else "skipped (secrets not set)"
+            if result is not None and not args.dry_run:
+                link_history.record(urls, tab_name)
         summary["status"] = "ok"
         return 0
     except BaseException as exc:  # record the failure for the keepalive file, then re-raise
