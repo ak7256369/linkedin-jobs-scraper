@@ -1,25 +1,30 @@
 {
-  "started_at_pkt": "2026-12-18T06:44:45+05:00",
+  "started_at_pkt": "2026-12-18T09:57:55+05:00",
   "tab_name": "18 Dec",
-  "source_run": "50175755663",
+  "source_run": "50193421887",
   "dry_run": false,
   "status": "ok",
-  "scraped": 2835,
-  "throttle_hits": 194,
-  "incomplete_keywords": [],
-  "filter_pass": 2835,
+  "scraped": 2086,
+  "throttle_hits": 182,
+  "incomplete_keywords": [
+    {
+      "keyword": "lead software remote",
+      "offset": 660
+    }
+  ],
+  "filter_pass": 2086,
   "filter_reject": 0,
-  "resolved": 641,
-  "external_urls_found": 172,
-  "already_posted": 145,
-  "external_urls": 27,
+  "resolved": 504,
+  "external_urls_found": 153,
+  "already_posted": 151,
+  "external_urls": 2,
   "post": {
     "tab_id": "7dadac47-ed01-4568-94cb-2823215f4491",
     "created": false,
-    "inserted": 27,
+    "inserted": 2,
     "tab_name": "18 Dec",
     "blank_rows": 0,
     "skipped_duplicates": 0
   },
-  "finished_at_pkt": "2026-12-18T06:56:47+05:00"
+  "finished_at_pkt": "2026-12-18T10:07:11+05:00"
 }
