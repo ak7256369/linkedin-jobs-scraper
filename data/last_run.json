@@ -1,25 +1,46 @@
 {
-  "started_at_pkt": "2026-12-31T11:33:17+05:00",
+  "started_at_pkt": "2026-12-31T14:38:56+05:00",
   "tab_name": "31 Dec",
-  "source_run": "52880682863",
+  "source_run": "52895562595",
   "dry_run": false,
   "status": "ok",
-  "scraped": 919,
-  "throttle_hits": 0,
-  "incomplete_keywords": [],
-  "filter_pass": 919,
+  "scraped": 751,
+  "throttle_hits": 152,
+  "incomplete_keywords": [
+    {
+      "keyword": "senior full stack remote",
+      "offset": 70
+    },
+    {
+      "keyword": "principal software remote",
+      "offset": 70
+    },
+    {
+      "keyword": "senior devops remote",
+      "offset": 160
+    },
+    {
+      "keyword": "ai engineer remote",
+      "offset": 50
+    },
+    {
+      "keyword": "data engineer remote",
+      "offset": 130
+    }
+  ],
+  "filter_pass": 751,
   "filter_reject": 0,
-  "resolved": 254,
-  "external_urls_found": 90,
-  "already_posted": 90,
-  "external_urls": 0,
+  "resolved": 212,
+  "external_urls_found": 81,
+  "already_posted": 80,
+  "external_urls": 1,
   "post": {
     "tab_id": "2e120ccf-cc3b-4fe2-a53e-f788bc95f9eb",
     "created": false,
-    "inserted": 0,
+    "inserted": 1,
     "tab_name": "31 Dec",
     "blank_rows": 0,
     "skipped_duplicates": 0
   },
-  "finished_at_pkt": "2026-12-31T11:37:37+05:00"
+  "finished_at_pkt": "2026-12-31T14:42:23+05:00"
 }
