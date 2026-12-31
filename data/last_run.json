@@ -1,25 +1,25 @@
 {
-  "started_at_pkt": "2026-12-31T08:26:02+05:00",
+  "started_at_pkt": "2026-12-31T11:33:17+05:00",
   "tab_name": "31 Dec",
-  "source_run": "52870104268",
+  "source_run": "52880682863",
   "dry_run": false,
   "status": "ok",
-  "scraped": 977,
+  "scraped": 919,
   "throttle_hits": 0,
   "incomplete_keywords": [],
-  "filter_pass": 977,
+  "filter_pass": 919,
   "filter_reject": 0,
-  "resolved": 272,
-  "external_urls_found": 97,
+  "resolved": 254,
+  "external_urls_found": 90,
   "already_posted": 90,
-  "external_urls": 7,
+  "external_urls": 0,
   "post": {
     "tab_id": "2e120ccf-cc3b-4fe2-a53e-f788bc95f9eb",
     "created": false,
-    "inserted": 7,
+    "inserted": 0,
     "tab_name": "31 Dec",
     "blank_rows": 0,
     "skipped_duplicates": 0
   },
-  "finished_at_pkt": "2026-12-31T08:32:03+05:00"
+  "finished_at_pkt": "2026-12-31T11:37:37+05:00"
 }
