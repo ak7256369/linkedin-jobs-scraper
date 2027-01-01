@@ -1,50 +1,25 @@
 {
-  "started_at_pkt": "2027-01-01T08:15:47+05:00",
+  "started_at_pkt": "2027-01-01T11:22:05+05:00",
   "tab_name": "01 Jan",
-  "source_run": "53060681357",
+  "source_run": "53072169039",
   "dry_run": false,
   "status": "ok",
-  "scraped": 852,
-  "throttle_hits": 321,
-  "incomplete_keywords": [
-    {
-      "keyword": "senior ai remote",
-      "offset": 110
-    },
-    {
-      "keyword": "senior machine learning remote",
-      "offset": 230
-    },
-    {
-      "keyword": "principal ai remote",
-      "offset": 50
-    },
-    {
-      "keyword": "senior backend remote",
-      "offset": 130
-    },
-    {
-      "keyword": "lead software remote",
-      "offset": 240
-    },
-    {
-      "keyword": "staff machine learning remote",
-      "offset": 150
-    }
-  ],
-  "filter_pass": 852,
+  "scraped": 917,
+  "throttle_hits": 0,
+  "incomplete_keywords": [],
+  "filter_pass": 917,
   "filter_reject": 0,
-  "resolved": 247,
-  "external_urls_found": 92,
-  "already_posted": 89,
-  "external_urls": 3,
+  "resolved": 288,
+  "external_urls_found": 100,
+  "already_posted": 95,
+  "external_urls": 5,
   "post": {
     "tab_id": "3bdd841a-857d-4243-a081-caa04dc6ddd2",
     "created": false,
-    "inserted": 3,
+    "inserted": 5,
     "tab_name": "01 Jan",
     "blank_rows": 0,
     "skipped_duplicates": 0
   },
-  "finished_at_pkt": "2027-01-01T08:20:42+05:00"
+  "finished_at_pkt": "2027-01-01T11:26:12+05:00"
 }
